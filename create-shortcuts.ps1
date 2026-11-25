@@ -1,7 +1,12 @@
 $wsh = New-Object -ComObject WScript.Shell
-$targetExe = 'C:\Users\shiva\projects\BlackTube\BlackTube.exe'
-$workDir = 'C:\Users\shiva\projects\BlackTube'
-$iconPath = 'C:\Users\shiva\projects\BlackTube\icon.ico'
+$workDir = $PSScriptRoot
+$targetExe = Join-Path $workDir 'BlackTube.exe'
+$iconPath = Join-Path $workDir 'icon.ico'
+
+if (-not (Test-Path $targetExe)) {
+    Write-Error "BlackTube.exe not found at $targetExe. Run build.bat first."
+    exit 1
+}
 
 $desktopLocations = @(
     [Environment]::GetFolderPath('Desktop'),

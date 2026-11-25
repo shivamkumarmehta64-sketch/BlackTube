@@ -1,7 +1,7 @@
 # ⚡ BlackTube
 
 > **Ultra-lightweight, dedicated YouTube desktop app with native Windows UI compatibility and edge-to-edge full-screen optimization.**  
-> Built with native **C# .NET + Microsoft WebView2**. No heavy Electron runtimes (~99 KB standalone binary, under 50 MB RAM).
+> Built with native **C# .NET + Microsoft WebView2**. No heavy Electron runtimes (~107 KB executable, minimal memory footprint).
 
 ---
 
@@ -30,11 +30,11 @@ YouTube frequently updates ad delivery mechanisms and enforcement dialogs. **Bla
 ```
 Tier 1 — Network Level (Fastest)
   └─ Intercepts WebResourceRequested on WebView2
-  └─ 250+ known ad, tracking, and analytics domains dropped before reaching the engine
+  └─ 95+ known ad, tracking, and analytics domains/endpoints dropped before reaching the engine
 
 Tier 2 — YouTubei API JSON Stripper (Immune to DOM/CSS Changes)
   └─ Intercepts window.fetch, XMLHttpRequest, and JSON.parse
-  └─ Deep-walks responses from /youtubei/v1/ and strips 150+ ad payload keys
+  └─ Deep-walks responses from /youtubei/v1/ and strips 110+ ad payload keys
   └─ Forces the YouTube player to treat every video as an ad-free stream
 
 Tier 3 — Universal Video Fast-Forward Fallback
@@ -85,12 +85,18 @@ Tier 5 — SponsorBlock API Integration
 ```cmd
 build.bat
 ```
-Generates standalone `BlackTube.exe` in seconds without needing Visual Studio or external package managers.
+Compiles `BlackTube.exe` in seconds without needing Visual Studio or external package managers. Keep `Microsoft.Web.WebView2.Core.dll`, `Microsoft.Web.WebView2.WinForms.dll`, and `WebView2Loader.dll` alongside `BlackTube.exe`.
 
-### Create Desktop Shortcut
+### Create Desktop & Start Menu Shortcuts
 ```cmd
 setup.bat
 ```
+
+### Package Portable Release
+```cmd
+package-release.bat
+```
+Builds `BlackTube.exe` and packages a portable ZIP archive into `dist\BlackTube-v1.0.0-Windows-x64.zip`.
 
 ---
 
@@ -100,4 +106,4 @@ setup.bat
 - Cache and profile data stored locally in `%LOCALAPPDATA%\BlackTube-webview2`.
 
 ## 📄 License
-MIT License
+[MIT License](LICENSE)

@@ -293,31 +293,53 @@ namespace BlackTube
 
     // ── 7. SponsorBlock: skip sponsored/intro/outro segments ──
     var sponsorCache = {};
+    function attachSponsorListener(videoId, segments) {
+        if (!segments || !Array.isArray(segments) || !segments.length) return;
+        var vid = document.querySelector('video');
+        if (!vid) return;
+        vid.addEventListener('timeupdate', function sbCheck() {
+            if (window.__blackTubeCurrentVideoId !== videoId) {
+                vid.removeEventListener('timeupdate', sbCheck);
+                return;
+            }
+            for (var i = 0; i < segments.length; i++) {
+                var seg = segments[i].segment;
+                if (seg && seg.length === 2) {
+                    var sStart = seg[0], sEnd = seg[1];
+                    if (vid.currentTime >= sStart && vid.currentTime < sEnd) {
+                        vid.currentTime = sEnd;
+                        showToast('Sponsor skipped (' + (segments[i].category || 'sponsor') + ')');
+                    }
+                }
+            }
+        });
+    }
+
     function skipSponsorSegments(videoId) {
-        if (!videoId || sponsorCache[videoId]) return;
-        sponsorCache[videoId] = true;
+        if (!videoId) return;
+        if (window.__blackTubeCurrentVideoId === videoId) return;
+        window.__blackTubeCurrentVideoId = videoId;
+
+        if (Array.isArray(sponsorCache[videoId])) {
+            attachSponsorListener(videoId, sponsorCache[videoId]);
+            return;
+        }
+        if (sponsorCache[videoId] === 'loading') return;
+        sponsorCache[videoId] = 'loading';
         try {
             var xhr = new XMLHttpRequest();
             xhr.open('GET', 'https://sponsor.ajay.app/api/skipSegments?videoID=' + videoId + '&categories[]=sponsor&categories[]=selfpromo&categories[]=exclusive_access&categories[]=interaction&categories[]=intro&categories[]=outro&categories[]=preview&categories[]=music_offtopic');
             xhr.onload = function() {
                 try {
                     var segments = _origParse(xhr.responseText);
-                    if (!segments || !Array.isArray(segments) || !segments.length) return;
+                    if (!segments || !Array.isArray(segments) || !segments.length) {
+                        sponsorCache[videoId] = [];
+                        return;
+                    }
                     sponsorCache[videoId] = segments;
-                    var vid = document.querySelector('video');
-                    if (!vid) return;
-                    vid.addEventListener('timeupdate', function sbCheck() {
-                        for (var i = 0; i < segments.length; i++) {
-                            var seg = segments[i].segment;
-                            if (seg && seg.length === 2) {
-                                var sStart = seg[0], sEnd = seg[1];
-                                if (vid.currentTime >= sStart && vid.currentTime < sEnd) {
-                                    vid.currentTime = sEnd;
-                                    showToast('Sponsor skipped (' + (segments[i].category || 'sponsor') + ')');
-                                }
-                            }
-                        }
-                    });
+                    if (window.__blackTubeCurrentVideoId === videoId) {
+                        attachSponsorListener(videoId, segments);
+                    }
                 } catch(e) {}
             };
             xhr.send();

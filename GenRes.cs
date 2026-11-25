@@ -7,8 +7,8 @@ static class GenRes
 {
     static void Main(string[] args)
     {
-        string icoPath = args.Length > 0 ? args[0] : @"C:\Users\shiva\projects\Black-Firefox\icon.ico";
-        string outPath = args.Length > 1 ? args[1] : @"C:\Users\shiva\projects\Black-Firefox\black.res";
+        string icoPath = args.Length > 0 ? args[0] : "icon.ico";
+        string outPath = args.Length > 1 ? args[1] : "blacktube.res";
 
         using (FileStream fs = File.Create(outPath))
         using (BinaryWriter bw = new BinaryWriter(fs))
@@ -176,9 +176,9 @@ static class GenRes
         r.Write(Enc16("VS_VERSION_INFO\0")); Align4(root);
         r.Write((uint)0xFEEF04BD);
         r.Write((uint)0x00010000);
-        r.Write((uint)0x00090000); // FileVersion MS 9.0
+        r.Write((uint)0x00010000); // FileVersion MS 1.0
         r.Write((uint)0x00000000); // FileVersion LS
-        r.Write((uint)0x00090000); // ProductVersion MS
+        r.Write((uint)0x00010000); // ProductVersion MS 1.0
         r.Write((uint)0x00000000); // ProductVersion LS
         r.Write((uint)0x3F);       // FileFlagsMask
         r.Write((uint)0);          // FileFlags

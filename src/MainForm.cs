@@ -159,6 +159,17 @@ namespace BlackTube
                 }
                 catch { }
 
+                if (_sleepTimer != null)
+                {
+                    _sleepTimer.Stop();
+                    _sleepTimer.Dispose();
+                }
+                if (_gcTimer != null)
+                {
+                    _gcTimer.Stop();
+                    _gcTimer.Dispose();
+                }
+
                 if (_trayIcon != null)
                 {
                     _trayIcon.Visible = false;
@@ -515,14 +526,16 @@ namespace BlackTube
         // ── Picture-in-Picture & Pin ──
         public void TogglePipMode()
         {
+            if (_isFullScreen)
+            {
+                SetFullScreenMode(false);
+            }
+
             _isPipMode = !_isPipMode;
             if (_isPipMode)
             {
-                if (!_isFullScreen)
-                {
-                    _savedBounds = this.Bounds;
-                    _savedWindowState = this.WindowState;
-                }
+                _savedBounds = this.Bounds;
+                _savedWindowState = this.WindowState;
                 this.WindowState = FormWindowState.Normal;
                 this.TopMost = true;
                 this.Size = new Size(520, 340);
@@ -640,9 +653,8 @@ namespace BlackTube
                         _sleepTimer.Stop();
                         _btnSleep.Text = "⏱";
                         _btnSleep.ForeColor = Color.FromArgb(200, 200, 225);
-                        ExecuteMediaAction("toggle");
                         if (_ytWebView != null && _ytWebView.CoreWebView2 != null)
-                            _ytWebView.CoreWebView2.ExecuteScriptAsync("var v=document.querySelector('video');if(v)v.pause();");
+                            _ytWebView.CoreWebView2.ExecuteScriptAsync("(function(){var v=document.querySelector('video');if(v&&!v.paused)v.pause();})();");
                         if (_trayIcon != null)
                             _trayIcon.ShowBalloonTip(2000, "BlackTube Sleep Timer", "YouTube playback paused. Goodnight!", ToolTipIcon.Info);
                     }
