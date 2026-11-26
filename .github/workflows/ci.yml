@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build BlackTube (.NET 4.8)
+        shell: cmd
+        run: build.bat
+
+      - name: Verify BlackTube.exe output
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "BlackTube.exe")) {
+            Write-Error "BlackTube.exe was not generated."
+            exit 1
+          }
+          Get-Item BlackTube.exe | Select-Object Name, Length
