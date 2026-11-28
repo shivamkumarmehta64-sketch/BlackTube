@@ -395,6 +395,42 @@ namespace BlackTube
                 _ytWebView.CoreWebView2.Settings.IsStatusBarEnabled = false;
                 _ytWebView.CoreWebView2.Settings.AreDevToolsEnabled = false;
 
+                // Security Navigation Guard: restrict to YouTube, Google Auth, and media CDNs
+                string[] allowedDomains = {
+                    "youtube.com", "googlevideo.com", "ytimg.com",
+                    "google.com", "gstatic.com", "googleapis.com"
+                };
+
+                _ytWebView.CoreWebView2.NavigationStarting += (s, e) =>
+                {
+                    if (string.IsNullOrEmpty(e.Uri) || e.Uri.StartsWith("about:blank", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    try
+                    {
+                        Uri parsed = new Uri(e.Uri);
+                        if (parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps)
+                        {
+                            e.Cancel = true;
+                            Log("Blocked non-HTTP navigation attempt: " + parsed.Scheme);
+                            return;
+                        }
+
+                        string host = parsed.Host.ToLowerInvariant();
+                        bool isAllowed = Array.Exists(allowedDomains, d => host == d || host.EndsWith("." + d));
+                        if (isAllowed) return;
+
+                        e.Cancel = true;
+                        Log("Restricted untrusted navigation attempt to external browser: " + e.Uri);
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri) { UseShellExecute = true });
+                    }
+                    catch (Exception navEx)
+                    {
+                        e.Cancel = true;
+                        Log("Navigation check error: " + navEx.Message);
+                    }
+                };
+
                 // Sync window title with current YouTube video/page title
                 _ytWebView.CoreWebView2.DocumentTitleChanged += (s, e) =>
                 {

@@ -1,5 +1,7 @@
 *.res
 GenRes.exe
+BlackTube.exe
+dist/
 bin/
 obj/
 *.log
